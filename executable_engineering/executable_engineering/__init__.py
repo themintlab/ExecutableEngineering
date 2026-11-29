@@ -152,6 +152,19 @@ from .fem_module import (
     plot_matrix_sparsity,
     plot_fem_heat_1d,
 )
+from .eigenvalues_module import (
+    coupled_oscillators,
+    power_method,
+    inverse_power_method,
+    qr_eigenvalues,
+    membrane_laplacian_2d,
+    plot_matrix_eigenvectors,
+    plot_symmetric_eigenvectors,
+    plot_coupled_oscillators,
+    plot_power_method,
+    plot_qr_convergence,
+    plot_membrane_modes,
+)
 
 from .display_code_module import display_source
 
@@ -306,5 +319,17 @@ __all__ = [
   "fem_heat_1d_nonlinear_root",
   "plot_matrix_sparsity",
   "plot_fem_heat_1d",
+  # Eigenvalues module
+  "coupled_oscillators",
+  "power_method",
+  "inverse_power_method",
+  "qr_eigenvalues",
+  "membrane_laplacian_2d",
+  "plot_matrix_eigenvectors",
+  "plot_symmetric_eigenvectors",
+  "plot_coupled_oscillators",
+  "plot_power_method",
+  "plot_qr_convergence",
+  "plot_membrane_modes",
   "display_source",
 ]

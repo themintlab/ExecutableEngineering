@@ -134,4 +134,3 @@ project:
         - file: "chapters/eigenvalue_problems/eigenfunctions.ipynb"
         - file: "chapters/eigenvalue_problems/powers_method.ipynb"
         - file: "chapters/eigenvalue_problems/matrix_decomposition_methods.ipynb"
-        - file: "chapters/eigenvalue_problems/package_tools.ipynb"
