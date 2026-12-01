@@ -216,71 +216,28 @@ def _matrix_subtitle(eigvals, all_real, symmetric=False, eigvecs=None):
     return f"Real eigenvalues: λ₁ = {eigvals[0]:.3g}, λ₂ = {eigvals[1]:.3g}"
 
 
-def plot_matrix_eigenvectors(A=None, title="Linear Transformation & Eigenvectors", presets=True):
+def plot_matrix_eigenvectors(A=None, title="Linear Transformation & Eigenvectors"):
     default_A = np.array([[1.5, 0.5], [0.2, 1.0]], dtype=float)
     A_user = default_A if A is None else np.asarray(A, dtype=float)
-
-    cases = [("Custom A", A_user)]
-    if presets:
-        preset_list = [
-            ("Shear", np.array([[1.0, 1.0], [0.0, 1.0]])),
-            ("Reflection", np.array([[0.0, 1.0], [1.0, 0.0]])),
-            ("Singular (λ=0)", np.array([[1.0, 1.0], [1.0, 1.0]])),
-            ("Rotation (Complex)", np.array([[0.0, -1.0], [1.0, 0.0]])),
-        ]
-        for label, mat in preset_list:
-            if not np.allclose(mat, A_user):
-                cases.append((label, mat))
+    is_sym = bool(np.allclose(A_user, A_user.T))
 
     fig = go.Figure()
-    case_ranges = []
-    case_meta = []
+    eigvals, eigvecs, all_real, lim = _add_2d_transformation_traces(
+        fig, A_user, symmetric=is_sym
+    )
+    sub = _matrix_subtitle(eigvals, all_real, symmetric=is_sym, eigvecs=eigvecs)
+    mat_str = f"A = [[{A_user[0,0]:g}, {A_user[0,1]:g}], [{A_user[1,0]:g}, {A_user[1,1]:g}]]"
 
-    for idx, (label, mat) in enumerate(cases):
-        start = len(fig.data)
-        eigvals, eigvecs, all_real, lim = _add_2d_transformation_traces(
-            fig, mat, symmetric=False
-        )
-        end = len(fig.data)
-        for tr in fig.data[start:end]:
-            tr.visible = idx == 0
-        case_ranges.append((start, end))
-        sub = _matrix_subtitle(eigvals, all_real)
-        mat_str = f"A = [[{mat[0,0]:g}, {mat[0,1]:g}], [{mat[1,0]:g}, {mat[1,1]:g}]]"
-        case_meta.append((label, f"{title} ({label})<br><sup>{mat_str} — {sub}</sup>", lim))
-
-    total = len(fig.data)
-    buttons = []
-    for (start, end), (label, full_title, lim) in zip(case_ranges, case_meta):
-        vis = [False] * total
-        for j in range(start, end):
-            vis[j] = True
-        buttons.append(
-            dict(
-                label=label,
-                method="update",
-                args=[
-                    {"visible": vis},
-                    {
-                        "title": full_title,
-                        "xaxis.range": [-lim, lim],
-                        "yaxis.range": [-lim, lim],
-                    },
-                ],
-            )
-        )
-
-    init_lim = case_meta[0][2]
-    layout_kwargs = dict(
-        title=case_meta[0][1],
+    fig.update_layout(
+        title=f"{title}<br><sup>{mat_str} — {sub}</sup>",
         template="plotly_white",
         width=680,
-        height=580,
-        margin=dict(t=110, b=80),
-        xaxis=dict(title="x₁", range=[-init_lim, init_lim], zeroline=True, zerolinecolor="#9CA3AF"),
+        height=560,
+        margin=dict(t=80, b=80),
+        xaxis=dict(title="x₁", range=[-lim, lim], zeroline=True, zerolinecolor="#9CA3AF"),
         yaxis=dict(
             title="x₂",
-            range=[-init_lim, init_lim],
+            range=[-lim, lim],
             scaleanchor="x",
             scaleratio=1,
             zeroline=True,
@@ -288,171 +245,6 @@ def plot_matrix_eigenvectors(A=None, title="Linear Transformation & Eigenvectors
         ),
         legend=dict(orientation="h", yanchor="bottom", y=-0.20, xanchor="center", x=0.5),
     )
-    if len(buttons) > 1:
-        layout_kwargs["updatemenus"] = [
-            dict(
-                type="buttons",
-                direction="right",
-                active=0,
-                x=0.5,
-                xanchor="center",
-                y=1.13,
-                yanchor="top",
-                buttons=buttons,
-                showactive=True,
-            )
-        ]
-
-    fig.update_layout(**layout_kwargs)
-    return fig
-
-
-def plot_symmetric_eigenvectors(A=None, title="Symmetric Matrix & Quadratic Form", presets=True):
-    default_A = np.array([[2.0, 0.8], [0.8, 1.0]], dtype=float)
-    A_in = default_A if A is None else np.asarray(A, dtype=float)
-    a0, b0, d0 = A_in[0, 0], 0.5 * (A_in[0, 1] + A_in[1, 0]), A_in[1, 1]
-    A_user = np.array([[a0, b0], [b0, d0]], dtype=float)
-
-    cases = [("Positive Definite (Bowl)" if A is None else "Custom A", A_user)]
-    if presets:
-        preset_list = [
-            ("Positive Definite (Bowl)", np.array([[2.0, 0.8], [0.8, 1.0]])),
-            ("Indefinite (Saddle)", np.array([[2.0, 0.8], [0.8, -1.0]])),
-            ("Negative Definite (Cap)", np.array([[-2.0, -0.8], [-0.8, -1.0]])),
-            ("Isotropic (λ₁ = λ₂)", np.array([[1.5, 0.0], [0.0, 1.5]])),
-        ]
-        for label, mat in preset_list:
-            if not np.allclose(mat, A_user):
-                cases.append((label, mat))
-
-    fig = make_subplots(
-        rows=1,
-        cols=2,
-        specs=[[{"type": "xy"}, {"type": "surface"}]],
-        subplot_titles=(
-            "2D Transformation (Orthogonal Eigenvectors)",
-            "Quadratic Form z = ½ xᵀ A x",
-        ),
-        horizontal_spacing=0.08,
-    )
-
-    grid = np.linspace(-2.0, 2.0, 45)
-    X, Y = np.meshgrid(grid, grid)
-    t = np.linspace(-2.0, 2.0, 80)
-    eig_colors = ["#DC2626", "#059669"]
-
-    case_ranges = []
-    case_meta = []
-
-    for idx, (label, mat) in enumerate(cases):
-        a, b, d = mat[0, 0], mat[0, 1], mat[1, 1]
-        start = len(fig.data)
-        eigvals, eigvecs, _, lim = _add_2d_transformation_traces(
-            fig, mat, symmetric=True, row=1, col=1
-        )
-
-        Z = 0.5 * (a * X**2 + 2.0 * b * X * Y + d * Y**2)
-        z_span = max(float(np.ptp(Z)), 1.0)
-        z_lift = 0.015 * z_span
-
-        fig.add_trace(
-            go.Surface(
-                x=X,
-                y=Y,
-                z=Z,
-                colorscale="Viridis",
-                opacity=0.82,
-                showscale=False,
-                name="½ xᵀ A x",
-            ),
-            row=1,
-            col=2,
-        )
-
-        for i in range(2):
-            v = eigvecs[:, i] / np.linalg.norm(eigvecs[:, i])
-            xl = v[0] * t
-            yl = v[1] * t
-            zl = 0.5 * (a * xl**2 + 2.0 * b * xl * yl + d * yl**2) + z_lift
-            fig.add_trace(
-                go.Scatter3d(
-                    x=xl,
-                    y=yl,
-                    z=zl,
-                    mode="lines",
-                    line=dict(color=eig_colors[i], width=7),
-                    name=f"Principal axis {i + 1} (λ{i + 1} = {eigvals[i]:.2f})",
-                    showlegend=False,
-                ),
-                row=1,
-                col=2,
-            )
-
-        end = len(fig.data)
-        for tr in fig.data[start:end]:
-            tr.visible = idx == 0
-
-        case_ranges.append((start, end))
-        sub = _matrix_subtitle(eigvals, True, symmetric=True, eigvecs=eigvecs)
-        mat_str = f"A = [[{a:g}, {b:g}], [{b:g}, {d:g}]]"
-        case_meta.append((label, f"{title} ({label})<br><sup>{mat_str} — {sub}</sup>", lim))
-
-    total = len(fig.data)
-    buttons = []
-    for (start, end), (label, full_title, lim) in zip(case_ranges, case_meta):
-        vis = [False] * total
-        for j in range(start, end):
-            vis[j] = True
-        buttons.append(
-            dict(
-                label=label,
-                method="update",
-                args=[
-                    {"visible": vis},
-                    {
-                        "title": full_title,
-                        "xaxis.range": [-lim, lim],
-                        "yaxis.range": [-lim, lim],
-                    },
-                ],
-            )
-        )
-
-    init_lim = case_meta[0][2]
-    fig.update_xaxes(title_text="x₁", range=[-init_lim, init_lim], zeroline=True, row=1, col=1)
-    fig.update_yaxes(
-        title_text="x₂",
-        range=[-init_lim, init_lim],
-        scaleanchor="x",
-        scaleratio=1,
-        zeroline=True,
-        row=1,
-        col=1,
-    )
-    layout_kwargs = dict(
-        title=case_meta[0][1],
-        template="plotly_white",
-        height=560,
-        margin=dict(t=120, b=70),
-        scene=dict(xaxis_title="x₁", yaxis_title="x₂", zaxis_title="z"),
-        legend=dict(orientation="h", yanchor="bottom", y=-0.16, xanchor="center", x=0.25),
-    )
-    if len(buttons) > 1:
-        layout_kwargs["updatemenus"] = [
-            dict(
-                type="buttons",
-                direction="right",
-                active=0,
-                x=0.5,
-                xanchor="center",
-                y=1.18,
-                yanchor="top",
-                buttons=buttons,
-                showactive=True,
-            )
-        ]
-
-    fig.update_layout(**layout_kwargs)
     return fig
 
 
