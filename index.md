@@ -19,7 +19,7 @@ The core philosphy of this text it to experience first-hand the use of numerical
 
 This resource is being developed in part through the [McMaster University Open Educational Resources grant](https://mi.mcmaster.ca/oer-grant).
 
-* [Numerical Methods in (AI-generated) Comic Form!](Momma_Bears_Numerical_Methods.pdf) — Need a break from staring at matrices and residuals? Let Dr. Momma Bear walk you through numerical methods the fun way (guaranteed 100% convergence, zero Python kernel required).
+## [Numerical Methods in (AI-generated) Comic Form!](Momma_Bears_Numerical_Methods.pdf) — Need a break from staring at matrices and residuals? Let Dr. Momma Bear walk you through numerical methods the fun way (guaranteed 100% convergence, zero Python kernel required).
 
 ## A bit of fun
 
