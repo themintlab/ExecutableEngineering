@@ -26,7 +26,7 @@ This text is designed to be conveniently accessible through a modern web browser
 Studies consistently show the benefits of experiential learning. This text leverages live, in-browser execution to facilitate this:
 
 - **Interactivity:** The provided code is editable (see note below), allowing students to explore and experiment conveniently.
-- **Constructive Friction:** Code is intentionally presented un-executed. Students are encouraged to predict outcomes before running it. This helps dispel the [illusion of competence](https://www.coursera.org/articles/illusion-of-competence) and builds essential critical thinking skills.
+- **Active Experimentation & Constructive Friction:** While outputs and interactive plots are pre-rendered in the web textbook for immediate visual inspection, notebooks launched in Google Colab are intentionally presented un-executed. Students are encouraged to modify parameters, test edge cases, and predict outcomes before running or re-running code. This helps dispel the [illusion of competence](https://www.coursera.org/articles/illusion-of-competence) and builds essential critical thinking skills.
 - **Spaced Repetition:** Numerical methods are hierarchical. As tools become more sophisticated, students will naturally revisit and reinforce fundamental concepts.
 
 ## Live Execution Instructions

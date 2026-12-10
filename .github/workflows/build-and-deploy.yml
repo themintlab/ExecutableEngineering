@@ -38,7 +38,7 @@ jobs:
 
       - name: Build the book
         run: |
-          jupyter-book build --html
+          jupyter-book build --html --execute
 
       - name: Upload Pages artifact
         # This action automatically tars the folder and preps it specifically for GitHub Pages deployment
